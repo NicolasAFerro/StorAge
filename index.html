@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — StorAge Almoxarifado</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="dashboard">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <h1>⚙ StorAge</h1>
+        <span>Sistema de Almoxarifado</span>
+      </div>
+      <nav>
+        <ul class="nav">
+          <li><a href="index.html" data-page="dashboard"><span class="nav-icon">📊</span> Dashboard</a></li>
+          <li><a href="produtos.html" data-page="produtos"><span class="nav-icon">📦</span> Produtos</a></li>
+          <li><a href="estoque.html" data-page="estoque"><span class="nav-icon">📋</span> Estoque</a></li>
+          <li><a href="expedicao.html" data-page="expedicao"><span class="nav-icon">🚚</span> Expedição</a></li>
+          <li><a href="gerador-ia.html" data-page="gerador-ia"><span class="nav-icon">✨</span> Gerador IA</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="page-header">
+        <h2>Dashboard</h2>
+        <p>Visão geral do almoxarifado — StorAge</p>
+      </header>
+
+      <div class="grid grid-4 mb-2" id="kpis"></div>
+
+      <div class="grid grid-2 mt-2">
+        <section class="card">
+          <h3 class="card-title">Alertas de estoque baixo</h3>
+          <div class="table-wrap mt-2">
+            <table>
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th>Estoque</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="alertas"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3 class="card-title">Movimentações de hoje</h3>
+          <ul class="activity-list mt-2" id="atividades"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const estoqueBaixo = PRODUTOS.filter(p => getEstoqueStatus(p.estoque, p.minimo) !== 'ok');
+    const expPendentes = EXPEDICOES.filter(e => e.status === 'pendente' || e.status === 'separacao');
+
+    document.getElementById('kpis').innerHTML = `
+      <div class="card">
+        <div class="card-title">Total de produtos</div>
+        <div class="card-value">${PRODUTOS.length}</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Estoque baixo</div>
+        <div class="card-value warning">${estoqueBaixo.length}</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Expedições ativas</div>
+        <div class="card-value">${expPendentes.length}</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Movimentações hoje</div>
+        <div class="card-value success">${MOVIMENTACOES.length}</div>
+      </div>
+    `;
+
+    document.getElementById('alertas').innerHTML = estoqueBaixo.map(p => {
+      const status = getEstoqueStatus(p.estoque, p.minimo);
+      return `<tr>
+        <td><strong>${p.id}</strong> — ${p.nome}</td>
+        <td>${p.estoque} ${p.unidade}</td>
+        <td><span class="badge ${getBadgeClass(status)}">${getEstoqueLabel(status)}</span></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="3" style="color:var(--text-muted)">Nenhum alerta no momento ✓</td></tr>';
+
+    document.getElementById('atividades').innerHTML = MOVIMENTACOES.slice(0, 6).map(m => {
+      const prod = getProdutoById(m.produto);
+      return `<li>
+        <span class="activity-time">${m.hora}</span>
+        <span class="activity-type ${m.tipo}">${m.tipo === 'entrada' ? '↑ Entrada' : '↓ Saída'}</span>
+        <span>${prod ? prod.nome : m.produto} — <strong>${m.qtd}</strong> ${prod ? prod.unidade : ''}</span>
+      </li>`;
+    }).join('');
+  </script>
+</body>
+</html>

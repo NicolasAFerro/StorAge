@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Produtos — StorAge Almoxarifado</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="produtos">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <h1>⚙ StorAge</h1>
+        <span>Sistema de Almoxarifado</span>
+      </div>
+      <nav>
+        <ul class="nav">
+          <li><a href="index.html" data-page="dashboard"><span class="nav-icon">📊</span> Dashboard</a></li>
+          <li><a href="produtos.html" data-page="produtos"><span class="nav-icon">📦</span> Produtos</a></li>
+          <li><a href="estoque.html" data-page="estoque"><span class="nav-icon">📋</span> Estoque</a></li>
+          <li><a href="expedicao.html" data-page="expedicao"><span class="nav-icon">🚚</span> Expedição</a></li>
+          <li><a href="gerador-ia.html" data-page="gerador-ia"><span class="nav-icon">✨</span> Gerador IA</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="page-header">
+        <h2>Produtos</h2>
+        <p>Catálogo de materiais metalúrgicos em estoque</p>
+      </header>
+
+      <div class="toolbar">
+        <input type="text" class="search-box" id="busca" placeholder="Buscar por código, nome ou categoria...">
+        <a href="gerador-ia.html" class="btn btn-primary">✨ Gerar imagem com IA</a>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>Código</th>
+              <th>Produto</th>
+              <th>Categoria</th>
+              <th>Estoque</th>
+              <th>Localização</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-produtos"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.getElementById('tabela-produtos').innerHTML = PRODUTOS.map(p => {
+      const status = getEstoqueStatus(p.estoque, p.minimo);
+      const pct = Math.min(100, (p.estoque / p.minimo) * 50);
+      const img = p.imagem || gerarPlaceholderSVG(p.nome);
+      return `<tr>
+        <td><img class="product-thumb" src="${img}" alt="${p.nome}"></td>
+        <td><strong>${p.id}</strong></td>
+        <td>
+          <div>${p.nome}</div>
+          <small style="color:var(--text-muted)">${p.descricao}</small>
+        </td>
+        <td>${p.categoria}</td>
+        <td>
+          <span class="stock-bar"><span class="stock-bar-fill ${status}" style="width:${pct}%"></span></span>
+          ${p.estoque} ${p.unidade}
+        </td>
+        <td style="font-size:0.85rem;color:var(--text-muted)">${p.local}</td>
+        <td><span class="badge ${getBadgeClass(status)}">${getEstoqueLabel(status)}</span></td>
+      </tr>`;
+    }).join('');
+
+    filtrarTabela('busca', 'tabela-produtos');
+  </script>
+</body>
+</html>

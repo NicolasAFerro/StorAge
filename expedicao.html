@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expedição — StorAge Almoxarifado</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="expedicao">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <h1>⚙ StorAge</h1>
+        <span>Sistema de Almoxarifado</span>
+      </div>
+      <nav>
+        <ul class="nav">
+          <li><a href="index.html" data-page="dashboard"><span class="nav-icon">📊</span> Dashboard</a></li>
+          <li><a href="produtos.html" data-page="produtos"><span class="nav-icon">📦</span> Produtos</a></li>
+          <li><a href="estoque.html" data-page="estoque"><span class="nav-icon">📋</span> Estoque</a></li>
+          <li><a href="expedicao.html" data-page="expedicao"><span class="nav-icon">🚚</span> Expedição</a></li>
+          <li><a href="gerador-ia.html" data-page="gerador-ia"><span class="nav-icon">✨</span> Gerador IA</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="page-header">
+        <h2>Expedição</h2>
+        <p>Pedidos de envio e separação de materiais</p>
+      </header>
+
+      <div class="grid grid-4 mb-2">
+        <div class="card">
+          <div class="card-title">Pendentes</div>
+          <div class="card-value warning" id="count-pendente">0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Em separação</div>
+          <div class="card-value" id="count-separacao">0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Enviados</div>
+          <div class="card-value success" id="count-enviado">0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Total de pedidos</div>
+          <div class="card-value" id="count-total">0</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" class="search-box" id="busca" placeholder="Buscar por cliente, destino ou código...">
+      </div>
+
+      <div id="lista-expedicoes"></div>
+    </main>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.getElementById('count-total').textContent = EXPEDICOES.length;
+    document.getElementById('count-pendente').textContent =
+      EXPEDICOES.filter(e => e.status === 'pendente').length;
+    document.getElementById('count-separacao').textContent =
+      EXPEDICOES.filter(e => e.status === 'separacao').length;
+    document.getElementById('count-enviado').textContent =
+      EXPEDICOES.filter(e => e.status === 'enviado').length;
+
+    function renderExpedicoes(lista) {
+      document.getElementById('lista-expedicoes').innerHTML = lista.map(exp => {
+        const badge = getExpedicaoBadge(exp.status);
+        const itensHtml = exp.itens.map(item => {
+          const prod = getProdutoById(item.produto);
+          return `<span>${prod ? prod.nome : item.produto} — ${item.qtd} ${item.unidade}</span>`;
+        }).join(' • ');
+
+        const acao = exp.status === 'pendente'
+          ? '<button class="btn btn-primary btn-sm" onclick="iniciarSeparacao(this)">Iniciar separação</button>'
+          : exp.status === 'separacao'
+          ? '<button class="btn btn-secondary btn-sm" onclick="marcarEnviado(this)">Marcar como enviado</button>'
+          : '<span style="color:var(--text-muted);font-size:0.85rem">✓ Concluído</span>';
+
+        return `<article class="expedicao-card" data-search="${exp.id} ${exp.cliente} ${exp.destino}">
+          <div class="expedicao-info">
+            <h4>${exp.id}</h4>
+            <p><strong>${exp.cliente}</strong> → ${exp.destino}</p>
+            <p>Data prevista: ${exp.data}</p>
+            <div class="expedicao-items">${itensHtml}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.75rem">
+            <span class="badge ${badge.class}">${badge.label}</span>
+            ${acao}
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    renderExpedicoes(EXPEDICOES);
+
+    function iniciarSeparacao(btn) {
+      const card = btn.closest('.expedicao-card');
+      const badge = card.querySelector('.badge');
+      badge.className = 'badge badge-info';
+      badge.textContent = 'Em separação';
+      btn.outerHTML = '<button class="btn btn-secondary btn-sm" onclick="marcarEnviado(this)">Marcar como enviado</button>';
+    }
+
+    function marcarEnviado(btn) {
+      const card = btn.closest('.expedicao-card');
+      const badge = card.querySelector('.badge');
+      badge.className = 'badge badge-success';
+      badge.textContent = 'Enviado';
+      btn.outerHTML = '<span style="color:var(--text-muted);font-size:0.85rem">✓ Concluído</span>';
+    }
+
+    document.getElementById('busca').addEventListener('input', (e) => {
+      const termo = e.target.value.toLowerCase();
+      document.querySelectorAll('.expedicao-card').forEach(card => {
+        const texto = card.dataset.search.toLowerCase();
+        card.style.display = texto.includes(termo) ? '' : 'none';
+      });
+    });
+  </script>
+</body>
+</html>

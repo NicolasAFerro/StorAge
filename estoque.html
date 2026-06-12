@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estoque — StorAge Almoxarifado</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="estoque">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <h1>⚙ StorAge</h1>
+        <span>Sistema de Almoxarifado</span>
+      </div>
+      <nav>
+        <ul class="nav">
+          <li><a href="index.html" data-page="dashboard"><span class="nav-icon">📊</span> Dashboard</a></li>
+          <li><a href="produtos.html" data-page="produtos"><span class="nav-icon">📦</span> Produtos</a></li>
+          <li><a href="estoque.html" data-page="estoque"><span class="nav-icon">📋</span> Estoque</a></li>
+          <li><a href="expedicao.html" data-page="expedicao"><span class="nav-icon">🚚</span> Expedição</a></li>
+          <li><a href="gerador-ia.html" data-page="gerador-ia"><span class="nav-icon">✨</span> Gerador IA</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="page-header">
+        <h2>Movimentações de Estoque</h2>
+        <p>Registro de entradas e saídas do almoxarifado</p>
+      </header>
+
+      <div class="grid grid-4 mb-2">
+        <div class="card">
+          <div class="card-title">Entradas hoje</div>
+          <div class="card-value success" id="entradas">0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Saídas hoje</div>
+          <div class="card-value danger" id="saidas">0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Itens movimentados</div>
+          <div class="card-value" id="itens-mov">0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Responsáveis ativos</div>
+          <div class="card-value" id="responsaveis">0</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" class="search-box" id="busca" placeholder="Filtrar movimentações...">
+      </div>
+
+      <div class="table-wrap">
+        <table id="tabela-estoque">
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Tipo</th>
+              <th>Código</th>
+              <th>Produto</th>
+              <th>Quantidade</th>
+              <th>Responsável</th>
+            </tr>
+          </thead>
+          <tbody id="movimentacoes"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const entradas = MOVIMENTACOES.filter(m => m.tipo === 'entrada').length;
+    const saidas = MOVIMENTACOES.filter(m => m.tipo === 'saida').length;
+    const responsaveis = new Set(MOVIMENTACOES.map(m => m.responsavel)).size;
+
+    document.getElementById('entradas').textContent = entradas;
+    document.getElementById('saidas').textContent = saidas;
+    document.getElementById('itens-mov').textContent = MOVIMENTACOES.length;
+    document.getElementById('responsaveis').textContent = responsaveis;
+
+    document.getElementById('movimentacoes').innerHTML = MOVIMENTACOES.map(m => {
+      const prod = getProdutoById(m.produto);
+      const badge = m.tipo === 'entrada'
+        ? '<span class="badge badge-success">Entrada</span>'
+        : '<span class="badge badge-danger">Saída</span>';
+      return `<tr>
+        <td>${m.hora}</td>
+        <td>${badge}</td>
+        <td><strong>${m.produto}</strong></td>
+        <td>${prod ? prod.nome : '—'}</td>
+        <td><strong>${m.qtd}</strong> ${prod ? prod.unidade : ''}</td>
+        <td>${m.responsavel}</td>
+      </tr>`;
+    }).join('');
+
+    filtrarTabela('busca', 'tabela-estoque');
+  </script>
+</body>
+</html>

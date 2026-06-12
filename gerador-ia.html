@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador IA — StorAge Almoxarifado</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="gerador-ia">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <h1>⚙ StorAge</h1>
+        <span>Sistema de Almoxarifado</span>
+      </div>
+      <nav>
+        <ul class="nav">
+          <li><a href="index.html" data-page="dashboard"><span class="nav-icon">📊</span> Dashboard</a></li>
+          <li><a href="produtos.html" data-page="produtos"><span class="nav-icon">📦</span> Produtos</a></li>
+          <li><a href="estoque.html" data-page="estoque"><span class="nav-icon">📋</span> Estoque</a></li>
+          <li><a href="expedicao.html" data-page="expedicao"><span class="nav-icon">🚚</span> Expedição</a></li>
+          <li><a href="gerador-ia.html" data-page="gerador-ia"><span class="nav-icon">✨</span> Gerador IA</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="page-header">
+        <h2>Gerador de Imagens <span class="ai-tag">✦ IA Mock</span></h2>
+        <p>Crie imagens de produtos automaticamente para o catálogo (simulação)</p>
+      </header>
+
+      <div class="ai-panel">
+        <section class="card">
+          <h3 class="card-title">Configurar geração</h3>
+
+          <form id="form-ia" style="margin-top:1rem">
+            <div class="form-group">
+              <label for="nome-produto">Nome do produto</label>
+              <input type="text" id="nome-produto" placeholder="Ex: Barra de aço inox 316L Ø 32mm" required>
+            </div>
+
+            <div class="form-group">
+              <label for="categoria">Categoria</label>
+              <select id="categoria" required>
+                <option value="">Selecione...</option>
+                <option value="Barras">Barras</option>
+                <option value="Chapas">Chapas</option>
+                <option value="Fixadores">Fixadores</option>
+                <option value="Tubos">Tubos</option>
+                <option value="Consumíveis">Consumíveis</option>
+                <option value="Perfis">Perfis</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="descricao">Descrição para a IA</label>
+              <textarea id="descricao" placeholder="Descreva o produto: material, acabamento, dimensões, ambiente industrial..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="estilo">Estilo da imagem</label>
+              <select id="estilo">
+                <option value="foto">Foto realista — fundo industrial</option>
+                <option value="tecnico">Render técnico 3D</option>
+                <option value="catalogo">Catálogo — fundo branco</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="btn-gerar">
+              ✨ Gerar imagem com IA
+            </button>
+          </form>
+
+          <p style="margin-top:1.25rem;font-size:0.8rem;color:var(--text-muted)">
+            ⚠ Demonstração: a imagem é gerada localmente via SVG mockado, simulando uma API de IA (~2s de delay).
+          </p>
+        </section>
+
+        <section class="card">
+          <h3 class="card-title">Preview</h3>
+          <div class="ai-preview mt-2" id="preview">
+            <div class="ai-preview-placeholder" id="placeholder">
+              <div class="icon">🖼</div>
+              <p>A imagem gerada aparecerá aqui</p>
+            </div>
+            <div class="ai-loading" id="loading">
+              <div class="spinner"></div>
+              <p>Gerando imagem com IA...</p>
+              <small style="color:var(--text-muted)">Analisando descrição do produto</small>
+            </div>
+            <img id="imagem-gerada" style="display:none" alt="Imagem gerada por IA">
+          </div>
+
+          <div id="resultado-info" style="display:none;margin-top:1rem;padding:1rem;background:var(--bg-dark);border-radius:var(--radius);border:1px solid var(--border)">
+            <p style="font-size:0.85rem;color:var(--text-muted)">Imagem gerada com sucesso</p>
+            <p id="resultado-texto" style="margin-top:0.25rem;font-weight:600"></p>
+            <button class="btn btn-secondary btn-sm mt-2" onclick="aplicarAoCatalogo()">Aplicar ao catálogo (mock)</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="card mt-2">
+        <h3 class="card-title">Histórico de gerações (mock)</h3>
+        <div class="table-wrap mt-2">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th>Estilo</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="historico-ia">
+              <tr>
+                <td>11/06/2026 14:32</td>
+                <td>Chapa de Aço Inox 304</td>
+                <td>Chapas</td>
+                <td>Foto realista</td>
+                <td><span class="badge badge-success">Aplicada</span></td>
+              </tr>
+              <tr>
+                <td>10/06/2026 09:15</td>
+                <td>Tubo Quadrado 50x50</td>
+                <td>Tubos</td>
+                <td>Render técnico 3D</td>
+                <td><span class="badge badge-success">Aplicada</span></td>
+              </tr>
+              <tr>
+                <td>09/06/2026 16:48</td>
+                <td>Eletrodo E7018</td>
+                <td>Consumíveis</td>
+                <td>Catálogo</td>
+                <td><span class="badge badge-warning">Pendente</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let ultimaImagem = null;
+
+    document.getElementById('form-ia').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const nome = document.getElementById('nome-produto').value;
+      const categoria = document.getElementById('categoria').value;
+      const descricao = document.getElementById('descricao').value || nome;
+      const estilo = document.getElementById('estilo').selectedOptions[0].text;
+
+      const loading = document.getElementById('loading');
+      const placeholder = document.getElementById('placeholder');
+      const img = document.getElementById('imagem-gerada');
+      const resultado = document.getElementById('resultado-info');
+      const btn = document.getElementById('btn-gerar');
+
+      loading.classList.add('active');
+      placeholder.style.display = 'none';
+      img.style.display = 'none';
+      resultado.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Gerando...';
+
+      setTimeout(() => {
+        ultimaImagem = gerarImagemIA(descricao, categoria);
+        img.src = ultimaImagem;
+        img.style.display = 'block';
+        loading.classList.remove('active');
+
+        document.getElementById('resultado-texto').textContent = `${nome} — ${categoria}`;
+        resultado.style.display = 'block';
+
+        btn.disabled = false;
+        btn.textContent = '✨ Gerar imagem com IA';
+
+        const agora = new Date();
+        const dataStr = agora.toLocaleDateString('pt-BR') + ' ' +
+          agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+        const tbody = document.getElementById('historico-ia');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${dataStr}</td>
+          <td>${nome}</td>
+          <td>${categoria}</td>
+          <td>${estilo}</td>
+          <td><span class="badge badge-warning">Pendente</span></td>
+        `;
+        tbody.insertBefore(tr, tbody.firstChild);
+      }, 2000);
+    });
+
+    function aplicarAoCatalogo() {
+      const row = document.querySelector('#historico-ia tr:first-child .badge');
+      if (row) {
+        row.className = 'badge badge-success';
+        row.textContent = 'Aplicada';
+      }
+      alert('✓ Imagem aplicada ao catálogo (simulação).\n\nEm produção, isso atualizaria o cadastro do produto.');
+    }
+  </script>
+</body>
+</html>
